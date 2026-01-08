@@ -1,0 +1,124 @@
+Build a complete AI News Analyzer — Fake News Detection System web application using the following configuration:
+
+APP_NAME: AI News Analyzer
+FRONTEND: React + TypeScript, Vite, Tailwind CSS, responsive mobile-first layout.
+BACKEND: Python FastAPI, Uvicorn, endpoints documented with OpenAPI/Swagger.
+ML: Hugging Face Transformers. Provide two modes:
+
+Quick mode: Use a hosted inference pipeline (Hugging Face Inference API) for classification.
+
+Train mode: Fine-tune DistilRoBERTa/RoBERTa on public fake-news datasets, save model to /models and provide inference endpoint.
+
+DB: PostgreSQL (SQLAlchemy + Alembic). Save user analyses, history, and source metadata. Default to SQLite for local dev if Postgres not available.
+Auth: Optional simple email+password with JWT; support anonymous quick-check.
+Features:
+
+Accepts pasted text, file upload (.txt, .pdf via text extraction), or URL (server fetch + parse).
+
+Fake/Real classification with a confidence score (0–100%).
+
+Explainability: show top tokens/words or SHAP-like highlights and short reasons (model attention + rule-based signals).
+
+Source credibility: check domain age / WHOIS / Alexa/Majestic (or simple domain-safety heuristics).
+
+Summarize article (short, 40–80 words).
+
+Sentiment analysis and named-entity highlight.
+
+Dashboard: recent analyses, charts (counts of fake vs real, top flagged sources).
+
+Save/export reports (PDF / JSON).
+
+Admin route to retrain model with uploaded labeled dataset and monitor model metrics.
+
+UX & UI: Minimal modern dashboard. Primary pages: Home (input), Analysis Result (score + explainers), History, Dashboard (charts), Admin. Use Tailwind + simple accessible components. Provide color palette: neutral light, accent = teal/indigo.
+
+Project structure:
+
+/ai-news-analyzer
+├─ frontend/            # React + TypeScript
+├─ backend/             # FastAPI app
+│  ├─ app/
+│  │  ├─ main.py
+│  │  ├─ api/
+│  │  ├─ models/
+│  │  ├─ ml/
+│  │  ├─ db/
+│  │  └─ services/
+├─ models/              # saved transformers
+├─ data/                # datasets, scripts
+├─ docker-compose.yml
+└─ README.md
+
+
+Backend API endpoints (OpenAPI):
+
+POST /api/analyze — request body: { title, text, url?, user_id? } → returns { label: "fake"|"real", score: 0.0-1.0, summary, explanation, entities, source_info }.
+
+POST /api/upload-dataset — CSV/JSON for admin training.
+
+POST /api/train — start training job (admin).
+
+GET /api/history?user_id= — list analyses.
+
+GET /api/metrics — model metrics (accuracy, precision, recall, F1, AUC).
+
+POST /api/auth/login, POST /api/auth/signup.
+
+ML Implementation details:
+
+Datasets: integrate loaders for LIAR, FakeNewsNet, Kaggle Fake News, and optionally combined cleaned dataset. Provide preprocessing: remove stopwords selectively, lowercasing, URL removal, keep named entities.
+
+Fine-tuning: Hugging Face Trainer or transformers training loop. Use stratified split, early stopping, and class weights if imbalance. Save best checkpoint.
+
+Evaluation: show Precision/Recall/F1 per class, confusion matrix, ROC-AUC. Provide unit tests for model inference.
+
+Explainability: compute token-level importance via integrated gradients or attention probing; produce a readable "reasons" string combining model attention + heuristic signals (e.g., sensational phrases, absence of reputable sources, domain flagged).
+
+Data fetching & parsing:
+
+For URL input: backend fetch using newspaper3k or readability-lxml to extract article text and metadata (title, author, date).
+
+For PDF upload: extract text with pdfminer.six or PyMuPDF.
+
+Security & Compliance:
+
+Rate limit analyze endpoint.
+
+Sanitize inputs and limit upload sizes.
+
+Provide clear disclaimer: AI prediction is advisory — verify before action.
+
+CI/CD & Deployment:
+
+Provide Dockerfiles for frontend & backend and a docker-compose.yml for local dev.
+
+Provide deployment guide for Vercel + Render (or Railway). Include environment variables list, DB migrations (Alembic), and model storage (S3 or cloud file storage).
+
+Monitoring & Logging:
+
+Basic logging with structured logs (JSON).
+
+Endpoint for metrics export (Prometheus style) and simple dashboard for errors and usage.
+
+Deliverables:
+
+Full codebase scaffold for frontend/ and backend/.
+
+Example dataset import script and one-click training script.
+
+Postman collection for API testing.
+
+README with setup, run, retrain, and deploy instructions.
+
+Minimal unit tests for backend endpoints and ML inference.
+
+Extras (nice-to-have):
+
+Browser extension to analyze pages (calls backend).
+
+Multi-language support using xlm-roberta for fine-tuning.
+
+Slack/Telegram webhook for alerts when model flags trending/viral content.
+
+Return format for the generator: Provide the full file tree and create runnable code for both frontend and backend. Include sample environment files and a walkthrough README.md that runs the app locally using Docker Compose.
